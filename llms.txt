@@ -1,0 +1,24 @@
+# Bead 3 Game — Three Guti Online Strategy Board Game (Raxzen)
+
+> Official Website: https://bead-3-game.raxzen.in/
+> Creator: Raxzen | Location: India | Last update: This month
+
+## Summary
+Bead 3 (also known as Three Guti, Teen Guti, or Three Men's Morris) by Raxzen is a free, instant, zero-download classic strategy board game for mobile and desktop browsers. Players place and move 3 Ivory or Onyx beads on a traditional 9-point diagonal board to form 3 in a row.
+
+## Key Features & Built-in AI Assistant Helper
+- **Built-in AI Assistant Helper (Rax_Ai)**: Floating AI chat helper directly on the page to answer game rules, winning strategies, and questions in the user's language.
+- **Vs Computer (Smart AI)**: Single-player mode against the built-in AI opponent.
+- **Vs Friend (2-Player Local)**: Classic two-player pass-and-play on one device.
+- **Premium Tabletop UI & Sound**: Ivory vs Onyx beads, sound effects, and adaptive low-RAM (500MB+) performance.
+- **PWA Support**: Installable offline-ready web app.
+
+## Canonical Pages & Discovery
+- [Play Bead 3 Game](https://bead-3-game.raxzen.in/): Main 3 Guti game board, modes, About modal, and built-in AI Assistant Helper.
+- [About](https://bead-3-game.raxzen.in/about.html): Game overview, built-in AI Assistant Helper info, and Raxzen creator details.
+- [Privacy Policy](https://bead-3-game.raxzen.in/privacy.html): Local browser storage and privacy details.
+- [Sitemap](https://bead-3-game.raxzen.in/sitemap.xml) | [Image Sitemap](https://bead-3-game.raxzen.in/image-sitemap.xml) | [RSS Feed](https://bead-3-game.raxzen.in/feed.xml)
+
+## Contact
+- Email: radidmondal@gmail.com
+- Telegram: https://t.me/rafidmondal

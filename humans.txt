@@ -1,0 +1,12 @@
+/* TEAM */
+Creator: Raxzen
+Site: https://bead-3-game.raxzen.in/
+Contact: radidmondal@gmail.com
+Telegram: https://t.me/rafidmondal
+Location: India
+
+/* SITE */
+Last update: This month
+Language: English
+Features: Three Guti Board Game, Built-in AI Assistant Helper (Rax_Ai)
+Standards: HTML5, CSS3, ES6+, JSON-LD, Open Graph, PWA
