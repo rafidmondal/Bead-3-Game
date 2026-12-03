@@ -23,6 +23,7 @@
 <meta property="og:image:alt" content="Bead 3 Game — Play Three Guti Online by Raxzen">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14100c">
+<meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -121,6 +122,7 @@
      A quiet, premium "tabletop" look instead of a neon theme.
   ============================================================ */
   :root{
+    color-scheme: dark;
     --bg-deep:      #14100c;
     --bg-panel:     #1d1712;
     --wood-light:   #6b4a30;
@@ -270,9 +272,16 @@
 
   .top-bar{
     width:100%; max-width:520px;
-    display:flex; align-items:center; justify-content:space-between;
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
     padding:0;
     margin-top:2px;
+  }
+  .top-bar > :first-child{ justify-self:start; }
+  .top-right-actions{
+    justify-self:end;
+    display:flex; align-items:center; gap:6px;
   }
   .icon-btn{
     width:40px; height:40px;
@@ -287,6 +296,27 @@
   }
   .icon-btn:active{ background:rgba(201,162,75,0.2); border-color:var(--brass); }
   .icon-btn svg{ width:18px; height:18px; stroke:var(--text-main); }
+
+  .fs-btn{
+    width:36px; height:36px;
+    border-color:rgba(201,162,75,0.28);
+  }
+  .fs-btn svg{ width:16px; height:16px; stroke:var(--brass); }
+  .fs-btn .fs-exit{ display:none; }
+  .fs-btn.is-fs .fs-enter{ display:none; }
+  .fs-btn.is-fs .fs-exit{ display:block; }
+  .fs-menu-btn{
+    position:absolute;
+    top:max(14px, env(safe-area-inset-top));
+    right:max(14px, env(safe-area-inset-right));
+    z-index:5;
+  }
+  .ai-inline-svg{
+    width:13px; height:13px;
+    vertical-align:-2px;
+    display:inline-block;
+    flex:0 0 auto;
+  }
 
   .status-panel{
     text-align:center;
@@ -306,23 +336,43 @@
     transition:color .2s ease;
   }
 
-  /* score pips: 3 dots per player showing beads remaining on board */
+  /* score row: 1 bead icon + round win counter per player */
   .score-row{
-    display:flex; align-items:center; gap:18px;
-    margin-top:8px;
+    display:flex; align-items:center; gap:28px;
+    margin-top:6px;
   }
-  .score-group{ display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .score-group{ display:flex; flex-direction:column; align-items:center; gap:4px; }
   .score-group .name{
+    display:inline-flex; align-items:center; gap:4px;
     font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--text-dim);
   }
-  .score-dots{ display:flex; gap:5px; }
-  .score-dots i{
-    width:9px; height:9px; border-radius:50%;
-    background:rgba(255,255,255,0.08);
+  .score-badge{ display:inline-flex; align-items:center; gap:7px; }
+  .score-bead{
+    width:12px; height:12px; border-radius:50%;
     display:block;
+    flex:0 0 auto;
   }
-  .score-dots i.p1-filled{ background:radial-gradient(circle at 35% 30%, var(--ivory), var(--ivory-dim)); }
-  .score-dots i.p2-filled{ background:radial-gradient(circle at 35% 30%, #3a3a3a, var(--onyx)); }
+  .score-bead.p1-filled{
+    background:rgb(255,255,255);
+    border:1px solid rgba(201,162,75,0.55);
+    box-shadow:0 1px 4px rgba(0,0,0,0.5);
+    forced-color-adjust:none;
+  }
+  .score-bead.p2-filled{
+    background:rgb(0,0,0);
+    border:1.5px solid rgba(201,162,75,0.75);
+    box-shadow:0 1px 4px rgba(0,0,0,0.65);
+    forced-color-adjust:none;
+  }
+  .win-count{
+    font-family:var(--serif);
+    font-size:1.05rem;
+    font-weight:600;
+    color:var(--ivory);
+    line-height:1;
+    min-width:14px;
+    text-align:center;
+  }
 
   /* ---------------- BOARD ---------------- */
   /* Outer wrap fills all remaining screen height (flex:1) so the
@@ -424,39 +474,232 @@
      tall rectangle. Sized ~20% smaller than the original 68% fill. */
   .bead{
     position:absolute;
-    width:min(11.5vw, 72px); height:min(11.5vw, 72px);
+    width:min(12vw, 72px); height:min(12vw, 72px);
     border-radius:50%;
     display:none;
-    transition:transform .18s ease, box-shadow .18s ease;
+    forced-color-adjust:none;
+    transition:transform .26s cubic-bezier(.22,1,.36,1), box-shadow .32s ease, filter .3s ease;
   }
+  .bead::before,
+  .bead::after{
+    content:'';
+    position:absolute;
+    border-radius:50%;
+    pointer-events:none;
+  }
+  /* Carved inner medallion ring */
+  .bead::before{ inset:15%; }
+  /* Raised tactile button-stud center */
+  .bead::after{ inset:35%; }
 
-  /* Player 1 — polished ivory / pearl stone */
+  /* Player 1 — Pure Real White rgb(255,255,255) sculpted button-guti */
   .bead.p1{
     display:block;
-    background:
-      radial-gradient(circle at 32% 26%, #ffffff 0%, #efe4cd 28%, #cdbd9c 62%, #a3906a 100%);
+    background-color:rgb(255,255,255);
+    background-image:radial-gradient(circle at 32% 24%, rgb(255,255,255) 0%, rgb(255,255,255) 58%, rgb(232,232,232) 85%, rgb(206,206,206) 100%);
+    border:2px solid rgb(255,255,255);
     box-shadow:
-      inset 0 -4px 6px rgba(90,70,40,0.45),
-      inset 0 3px 4px rgba(255,255,255,0.6),
-      0 4px 6px rgba(0,0,0,0.5);
+      inset 0 -4px 7px rgba(0,0,0,0.22),
+      inset 0 2px 3px rgb(255,255,255),
+      0 6px 12px rgba(0,0,0,0.62),
+      0 0 0 1px rgba(0,0,0,0.25);
+  }
+  .bead.p1::before{
+    border:1.5px solid rgba(186,150,74,0.58);
+    box-shadow:
+      inset 0 2px 4px rgba(0,0,0,0.16),
+      0 1px 1px rgb(255,255,255);
+  }
+  .bead.p1::after{
+    background:radial-gradient(circle at 35% 30%, rgb(255,255,255) 0%, rgb(246,246,246) 60%, rgb(220,220,220) 100%);
+    border:1px solid rgba(201,162,75,0.48);
+    box-shadow:
+      0 2px 4px rgba(0,0,0,0.22),
+      inset 0 1px 2px rgb(255,255,255);
   }
 
-  /* Player 2 — polished onyx / dark stone */
+  /* Player 2 — Pure Real Black rgb(0,0,0) sculpted button-guti */
   .bead.p2{
     display:block;
-    background:
-      radial-gradient(circle at 32% 26%, #6a6a6a 0%, #333333 32%, #141414 68%, #050505 100%);
+    background-color:rgb(0,0,0);
+    background-image:radial-gradient(circle at 32% 24%, rgb(48,48,48) 0%, rgb(14,14,14) 36%, rgb(0,0,0) 76%, rgb(0,0,0) 100%);
+    border:2px solid rgba(201,162,75,0.68);
     box-shadow:
-      inset 0 -4px 6px rgba(0,0,0,0.6),
-      inset 0 3px 4px rgba(255,255,255,0.12),
-      0 4px 6px rgba(0,0,0,0.6);
+      inset 0 -4px 8px rgb(0,0,0),
+      inset 0 2px 4px rgba(255,255,255,0.18),
+      0 6px 14px rgba(0,0,0,0.82);
+  }
+  .bead.p2::before{
+    border:1.5px solid rgba(201,162,75,0.58);
+    box-shadow:
+      inset 0 2px 5px rgb(0,0,0),
+      0 1px 1px rgba(255,255,255,0.1);
+  }
+  .bead.p2::after{
+    background:radial-gradient(circle at 35% 30%, rgb(68,68,68) 0%, rgb(16,16,16) 46%, rgb(0,0,0) 100%);
+    border:1px solid rgba(201,162,75,0.65);
+    box-shadow:
+      0 2px 5px rgb(0,0,0),
+      inset 0 1px 2px rgba(255,255,255,0.22);
   }
 
   .spot.selected .bead{
-    transform:scale(1.14) translateY(-3px);
+    transform:scale(1.18) translateY(-5px);
+    filter:brightness(1.08);
     box-shadow:
-      0 10px 16px rgba(0,0,0,0.55),
-      0 0 0 3px var(--brass);
+      0 14px 24px rgba(0,0,0,0.72),
+      0 0 0 3px rgba(243,215,138,0.95),
+      0 0 18px 4px rgba(201,162,75,0.78),
+      0 0 34px 8px rgba(201,162,75,0.38);
+    animation:pickupGlow 1.35s ease-in-out infinite;
+  }
+  @keyframes pickupGlow{
+    0%,100%{
+      box-shadow:
+        0 14px 24px rgba(0,0,0,0.72),
+        0 0 0 3px rgba(243,215,138,0.92),
+        0 0 16px 4px rgba(201,162,75,0.72),
+        0 0 30px 7px rgba(201,162,75,0.34);
+    }
+    50%{
+      box-shadow:
+        0 16px 28px rgba(0,0,0,0.75),
+        0 0 0 3.5px rgba(255,232,168,1),
+        0 0 24px 7px rgba(232,190,94,0.92),
+        0 0 42px 12px rgba(201,162,75,0.48);
+    }
+  }
+
+  /* Smooth flying bead glide with subtle zoom-in/out motion */
+  .flying-bead{
+    position:absolute;
+    z-index:20;
+    pointer-events:none;
+    transform:translate3d(-50%,-50%,0) scale(1.18);
+    will-change:transform;
+    box-shadow:
+      0 18px 28px rgba(0,0,0,0.72),
+      0 0 0 3px rgba(243,215,138,0.88),
+      0 0 22px 6px rgba(201,162,75,0.68) !important;
+  }
+
+  /* Smooth landing settle + glow fade-off after move completes */
+  .bead.just-placed{
+    animation:beadSettle .48s cubic-bezier(.22,1,.36,1) forwards;
+  }
+  @keyframes beadSettle{
+    0%{
+      transform:scale(1.1);
+      box-shadow:
+        0 10px 18px rgba(0,0,0,0.65),
+        0 0 0 2.5px rgba(243,215,138,0.75),
+        0 0 18px 4px rgba(201,162,75,0.58);
+    }
+    42%{
+      transform:scale(0.95);
+      box-shadow:
+        0 6px 12px rgba(0,0,0,0.62),
+        0 0 0 1.5px rgba(201,162,75,0.35),
+        0 0 10px 2px rgba(201,162,75,0.28);
+    }
+    74%{
+      transform:scale(1.03);
+    }
+    100%{
+      transform:scale(1);
+    }
+  }
+
+  /* Liquid wave ripple effect on bead placement */
+  .wave-ring{
+    position:absolute;
+    width:min(12vw, 72px);
+    height:min(12vw, 72px);
+    border-radius:50%;
+    pointer-events:none;
+    z-index:3;
+    border:2px solid rgba(243,222,168,0.78);
+    background:radial-gradient(circle, rgba(201,162,75,0.22) 0%, rgba(201,162,75,0.06) 55%, transparent 72%);
+    box-shadow:0 0 14px rgba(201,162,75,0.45), inset 0 0 8px rgba(255,244,214,0.35);
+    transform:scale(0.6);
+    opacity:0;
+    animation:liquidWave .72s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  .wave-ring.wave-2{
+    border-width:1.5px;
+    border-color:rgba(201,162,75,0.58);
+    background:radial-gradient(circle, rgba(255,248,230,0.12) 0%, transparent 68%);
+    animation-name:liquidWaveOuter;
+    animation-duration:.86s;
+    animation-delay:.11s;
+  }
+  @keyframes liquidWave{
+    0%{ transform:scale(0.65); opacity:0.88; }
+    50%{ opacity:0.45; }
+    100%{ transform:scale(2.05); opacity:0; }
+  }
+  @keyframes liquidWaveOuter{
+    0%{ transform:scale(0.58); opacity:0.62; }
+    55%{ opacity:0.28; }
+    100%{ transform:scale(2.45); opacity:0; }
+  }
+
+  /* Winning glow line connecting the 3 matched beads */
+  svg.win-line-svg{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    pointer-events:none;
+    z-index:4;
+    overflow:visible;
+  }
+  svg.win-line-svg line{
+    stroke-linecap:round;
+    stroke-dasharray:100;
+    stroke-dashoffset:100;
+    animation:winLineDraw .46s cubic-bezier(.22,1,.36,1) forwards;
+  }
+  svg.win-line-svg line.win-line-aura{
+    stroke:rgba(243,204,104,0.55);
+    stroke-width:6.5;
+    filter:drop-shadow(0 0 8px rgba(243,204,104,0.9));
+  }
+  svg.win-line-svg line.win-line-core{
+    stroke:#fff3cc;
+    stroke-width:2.4;
+    filter:drop-shadow(0 0 5px rgba(255,240,190,0.95));
+  }
+  @keyframes winLineDraw{
+    from{ stroke-dashoffset:100; opacity:0.35; }
+    to{ stroke-dashoffset:0; opacity:1; }
+  }
+
+  /* 3 winning beads lift up with space & radiant highlight */
+  .spot.win-bead{ z-index:8; }
+  .spot.win-bead .bead{
+    filter:brightness(1.12);
+    animation:
+      winBeadLift .5s cubic-bezier(.22,1,.36,1) var(--win-delay, 0ms) forwards,
+      winBeadFloat 1.5s ease-in-out calc(var(--win-delay, 0ms) + 500ms) infinite;
+  }
+  @keyframes winBeadLift{
+    0%{
+      transform:translateY(0) scale(1);
+      box-shadow:
+        0 6px 12px rgba(0,0,0,0.6),
+        0 0 0 2px rgba(243,215,138,0.5);
+    }
+    100%{
+      transform:translateY(-11px) scale(1.18);
+      box-shadow:
+        0 20px 28px rgba(0,0,0,0.75),
+        0 0 0 3.5px rgba(255,236,174,0.98),
+        0 0 22px 7px rgba(232,188,88,0.85),
+        0 0 42px 12px rgba(201,162,75,0.42);
+    }
+  }
+  @keyframes winBeadFloat{
+    0%,100%{ transform:translateY(-11px) scale(1.18); }
+    50%{ transform:translateY(-15px) scale(1.2); }
   }
 
   /* ---------------- SHARED BUTTON STYLES (used in result overlay) ---------------- */
@@ -485,28 +728,39 @@
   }
   .btn-solid:active{ filter:brightness(0.92); }
 
-  /* ---------------- WIN OVERLAY ---------------- */
+  /* ---------------- WIN OVERLAY (iPhone Frosted Glass) ---------------- */
   #result-overlay{
     position:fixed; inset:0; z-index:60;
     display:flex; align-items:center; justify-content:center;
-    background:rgba(10,8,6,0.72);
+    background:rgba(10,8,6,0.34);
+    backdrop-filter:blur(4px);
+    -webkit-backdrop-filter:blur(4px);
     opacity:0; visibility:hidden;
-    transition:opacity .3s ease;
+    transition:opacity .35s ease;
   }
   #result-overlay.show{ opacity:1; visibility:visible; }
 
   .result-card{
-    background:linear-gradient(180deg,#241d16,#171310);
-    border:1px solid rgba(201,162,75,0.3);
+    background:linear-gradient(155deg, rgba(46,36,26,0.52) 0%, rgba(20,15,11,0.42) 100%);
+    backdrop-filter:blur(22px) saturate(165%);
+    -webkit-backdrop-filter:blur(22px) saturate(165%);
+    border:1px solid rgba(255,244,218,0.24);
     border-radius:var(--radius-lg);
     padding:36px 32px;
     text-align:center;
     width:min(85vw, 340px);
-    box-shadow:0 30px 60px rgba(0,0,0,0.6);
-    transform:translateY(10px) scale(0.96);
-    transition:transform .3s ease;
+    box-shadow:
+      0 24px 56px rgba(0,0,0,0.52),
+      inset 0 1px 0 rgba(255,255,255,0.28),
+      inset 0 -1px 0 rgba(201,162,75,0.18);
+    transform:translateY(12px) scale(0.95);
+    transition:transform .35s cubic-bezier(.22,1,.36,1);
   }
   #result-overlay.show .result-card{ transform:translateY(0) scale(1); }
+  .result-card .btn-outline{
+    background:rgba(255,255,255,0.08);
+    border-color:rgba(255,255,255,0.2);
+  }
 
   .result-piece{
     width:56px; height:56px;
@@ -778,6 +1032,10 @@
        PAGE 1 — MENU
   ============================================================ -->
   <div id="menu-screen" class="screen">
+    <button type="button" class="icon-btn fs-btn fs-menu-btn" onclick="playTapSound(); toggleFullscreen()" title="Fullscreen" aria-label="Toggle fullscreen">
+      <svg class="fs-enter" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>
+      <svg class="fs-exit" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v4a1 1 0 0 1-1 1H4M20 9h-4a1 1 0 0 1-1-1V4M15 20v-4a1 1 0 0 1 1-1h4M4 15h4a1 1 0 0 1 1 1v4"/></svg>
+    </button>
     <div class="brand">
       <span class="eyebrow">Traditional Strategy Board</span>
       <h1>Bead <span>3</span></h1>
@@ -787,13 +1045,19 @@
     <div class="menu-actions">
       <button type="button" class="mode-card" onclick="startGame('computer')">
         <div class="mode-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#c9a24b" stroke-width="1.6">
-            <rect x="4" y="7" width="16" height="12" rx="2"/>
-            <path d="M9 3v4M15 3v4M8 12h.01M16 12h.01M9 16h6"/>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#c9a24b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="3.5" r="1.4" fill="#c9a24b"/>
+            <path d="M12 5v2.5"/>
+            <rect x="4.5" y="7.5" width="15" height="11.5" rx="3.2" fill="rgba(201,162,75,0.1)"/>
+            <path d="M2.5 11.5v3.5M21.5 11.5v3.5"/>
+            <rect x="7.5" y="10.8" width="9" height="4.2" rx="2.1" fill="rgba(201,162,75,0.18)"/>
+            <circle cx="9.8" cy="12.9" r="1" fill="#f3ead9" stroke="none"/>
+            <circle cx="14.2" cy="12.9" r="1" fill="#f3ead9" stroke="none"/>
+            <path d="M9.5 17.2h5"/>
           </svg>
         </div>
         <div class="mode-text">
-          <strong>Vs Computer</strong>
+          <strong>Vs AI</strong>
           <span>Play against the AI opponent</span>
         </div>
       </button>
@@ -813,7 +1077,7 @@
       </button>
     </div>
 
-    <div class="menu-footer">Ivory vs Onyx · <a href="#" onclick="event.preventDefault(); playTapSound(); showAbout();">How to Play</a></div>
+    <div class="menu-footer">Player 1 vs Player 2 · <a href="#" onclick="event.preventDefault(); playTapSound(); showAbout();">How to Play</a></div>
   </div>
 
   <!-- ============================================================
@@ -831,19 +1095,31 @@
         <div class="turn-value" id="turn-value">—</div>
       </div>
 
-      <button type="button" class="icon-btn" onclick="playTapSound(); restartGame()" title="Restart" aria-label="Restart round">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6M20 20v-6h-6"/><path d="M20 10a8 8 0 0 0-14.9-3M4 14a8 8 0 0 0 14.9 3"/></svg>
-      </button>
+      <div class="top-right-actions">
+        <button type="button" class="icon-btn fs-btn" onclick="playTapSound(); toggleFullscreen()" title="Fullscreen" aria-label="Toggle fullscreen">
+          <svg class="fs-enter" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>
+          <svg class="fs-exit" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v4a1 1 0 0 1-1 1H4M20 9h-4a1 1 0 0 1-1-1V4M15 20v-4a1 1 0 0 1 1-1h4M4 15h4a1 1 0 0 1 1 1v4"/></svg>
+        </button>
+        <button type="button" class="icon-btn" onclick="playTapSound(); restartGame()" title="Restart" aria-label="Restart round">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6M20 20v-6h-6"/><path d="M20 10a8 8 0 0 0-14.9-3M4 14a8 8 0 0 0 14.9 3"/></svg>
+        </button>
+      </div>
     </div>
 
     <div class="score-row">
       <div class="score-group">
-        <span class="name" id="p1-label">Ivory</span>
-        <div class="score-dots" id="p1-dots"></div>
+        <span class="name" id="p1-label">Player 1</span>
+        <div class="score-badge">
+          <i class="score-bead p1-filled"></i>
+          <span class="win-count" id="p1-wins">0</span>
+        </div>
       </div>
       <div class="score-group">
-        <span class="name" id="p2-label">Onyx</span>
-        <div class="score-dots" id="p2-dots"></div>
+        <span class="name" id="p2-label">Player 2</span>
+        <div class="score-badge">
+          <i class="score-bead p2-filled"></i>
+          <span class="win-count" id="p2-wins">0</span>
+        </div>
       </div>
     </div>
 
@@ -862,6 +1138,7 @@
           <line x1="10" y1="50" x2="90" y2="50"/>
         </svg>
 
+        <svg class="win-line-svg" id="win-line-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
         <div class="points-layer" id="grid"></div>
       </div>
     </div>
@@ -962,11 +1239,35 @@
       width:100%; height:90%; border:none; margin-top:20px;
     }
   
-  body.perf-low *{box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
+  /* Containment & deep sleep for hidden modals and off-screen sections */
+  .board-wrap, .board-slab, .grid-square{contain:layout style;}
+  #about-overlay:not(.show),
+  #result-overlay:not(.show),
+  #install-popup:not(.show){content-visibility:hidden;}
+  #about-overlay:not(.show) *,
+  #result-overlay:not(.show) *,
+  #install-popup:not(.show) *,
+  .screen.hidden *,
+  body.in-play-mode #rax-ai-host *{animation-play-state:paused !important;}
+
+  /* Adaptive low-RAM (1GB-2GB) mode: keeps 99% exact visuals while cutting GPU shadow/blur cost */
+  body.perf-low .spot.selected .bead{animation:none !important;filter:none;}
+  body.perf-low .spot.win-bead .bead{animation:winBeadLift .42s cubic-bezier(.22,1,.36,1) var(--win-delay, 0ms) forwards !important;}
+  body.perf-low svg.win-line-svg line{filter:none !important;}
+  body.perf-low #result-overlay{backdrop-filter:none; -webkit-backdrop-filter:none; background:rgba(10,8,6,0.45);}
+  body.perf-low .result-card{backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);}
+  body.perf-low .wave-ring.wave-2{display:none;}
+
   body.page-hidden *{animation-play-state:paused !important;}
+  html.in-play-mode,
+  body.in-play-mode{height:100vh !important;height:100dvh !important;overflow:hidden !important;overscroll-behavior:none !important;}
+  body.in-play-mode #game-screen{height:100vh;height:100dvh;min-height:0;overflow:hidden;}
+  body.in-play-mode .ad-section,
+  body.in-play-mode .about-btn-wrap,
   body.in-play-mode #visual-guide,
-  body.in-play-mode #bottom-ad-section{display:none !important;}
-  .seo-below-fold{position:relative;z-index:30;max-width:860px;margin:900px auto 0;padding:24px 18px 40px;background:#14100c;border-radius:24px 24px 0 0;color:#e7dcc8;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.7;}
+  body.in-play-mode #bottom-ad-section,
+  body.in-play-mode #rax-ai-host{display:none !important;}
+  .seo-below-fold{position:relative;z-index:30;max-width:860px;margin:900px auto 0;padding:24px 18px 40px;background:#14100c;border-radius:24px 24px 0 0;color:#e7dcc8;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.7;content-visibility:auto;contain-intrinsic-size:420px;}
   .seo-card{background:#1f1812;border:1px solid rgba(217,161,74,0.24);border-radius:18px;padding:24px 22px;margin-bottom:20px;}
   .seo-below-fold h2{color:#f5c46b;font-size:1.25rem;margin:0 0 10px;}
   .seo-skins-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-top:14px;}
@@ -979,13 +1280,13 @@
 
 </style>
   <div class="about-btn-wrap">
-    <button type="button" class="p-btn" onclick="playTapSound(); document.getElementById('pm').classList.add('show')">All Policies</button>
+    <button type="button" class="p-btn" onclick="playTapSound(); openPolicies()">All Policies</button>
   </div>
 
   <div id="pm" class="p-mod" onclick="if(event.target===this) this.classList.remove('show')">
     <div class="p-box">
       <span class="p-close" onclick="document.getElementById('pm').classList.remove('show')">&times;</span>
-      <iframe src="https://docs.google.com/document/d/1SDTn5ON6UasWdOBQvwNtQqN8TfL5dUSj/preview"></iframe>
+      <iframe loading="lazy" data-src="https://docs.google.com/document/d/1SDTn5ON6UasWdOBQvwNtQqN8TfL5dUSj/preview"></iframe>
     </div>
   </div>
 
@@ -1531,6 +1832,23 @@ let board = [2,2,2, 0,0,0, 1,1,1];
 let turn = 1;                    // 1 = Ivory, 2 = Onyx
 let selected = -1;
 let gameOver = false;
+let p1Wins = 0;
+let p2Wins = 0;
+let aiThinkTimer = null;
+let aiMoveTimer = null;
+let winOverlayTimer = null;
+let isAnimating = false;
+let lastAiMove = null;
+let winningLine = null;
+
+function clearAiTimers(){
+  if(aiThinkTimer){ clearTimeout(aiThinkTimer); aiThinkTimer = null; }
+  if(aiMoveTimer){ clearTimeout(aiMoveTimer); aiMoveTimer = null; }
+  if(winOverlayTimer){ clearTimeout(winOverlayTimer); winOverlayTimer = null; }
+  isAnimating = false;
+  grid.querySelectorAll('.flying-bead, .wave-ring').forEach(el => el.remove());
+  if(winLineSvg) winLineSvg.innerHTML = '';
+}
 
 const ADJ = {
   0:[1,3,4], 1:[0,2,4], 2:[1,4,5],
@@ -1554,9 +1872,19 @@ const COORDS = [
 const menuScreen   = document.getElementById('menu-screen');
 const gameScreen   = document.getElementById('game-screen');
 const grid         = document.getElementById('grid');
+const winLineSvg   = document.getElementById('win-line-svg');
+let spotEls = [], beadEls = [], nodeEls = [];
+
+function openPolicies(){
+  const pm = document.getElementById('pm');
+  if(!pm) return;
+  const ifr = pm.querySelector('iframe[data-src]');
+  if(ifr && !ifr.getAttribute('src')) ifr.setAttribute('src', ifr.getAttribute('data-src'));
+  pm.classList.add('show');
+}
 const turnValue    = document.getElementById('turn-value');
-const p1Dots       = document.getElementById('p1-dots');
-const p2Dots       = document.getElementById('p2-dots');
+const p1WinsEl     = document.getElementById('p1-wins');
+const p2WinsEl     = document.getElementById('p2-wins');
 const p1Label      = document.getElementById('p1-label');
 const p2Label      = document.getElementById('p2-label');
 const resultOverlay= document.getElementById('result-overlay');
@@ -1578,30 +1906,48 @@ aboutOverlay.addEventListener('click', (e) => {
 
 // ---------- Screen navigation ----------
 function showMenu(){
+  clearAiTimers();
   menuScreen.classList.remove('hidden');
   gameScreen.classList.add('hidden');
   resultOverlay.classList.remove('show');
+  document.body.classList.remove('mode-ai', 'mode-friend');
   gameOver = true;
+  selected = -1;
+  winningLine = null;
   playSwipeSound();
 }
 
 function startGame(selectedMode){
+  clearAiTimers();
   mode = selectedMode;
   menuScreen.classList.add('hidden');
   gameScreen.classList.remove('hidden');
+  document.body.classList.toggle('mode-ai', mode === 'computer');
+  document.body.classList.toggle('mode-friend', mode === 'friend');
   playSwipeSound();
 
-  p1Label.textContent = 'Ivory';
-  p2Label.textContent = mode === 'computer' ? 'Computer' : 'Onyx';
+  p1Label.textContent = 'Player 1';
+  if(mode === 'computer'){
+    p2Label.innerHTML = 'AI <svg class="ai-inline-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a24b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="3.5" r="1.4" fill="#c9a24b"/><path d="M12 5v2.5"/><rect x="4.5" y="7.5" width="15" height="11.5" rx="3.2" fill="rgba(201,162,75,0.12)"/><path d="M2.5 11.5v3.5M21.5 11.5v3.5"/><circle cx="9.8" cy="12.9" r="1.1" fill="#f3ead9" stroke="none"/><circle cx="14.2" cy="12.9" r="1.1" fill="#f3ead9" stroke="none"/><path d="M9.5 16.6h5"/></svg>';
+  } else {
+    p2Label.textContent = 'Player 2';
+  }
+
+  p1Wins = 0;
+  p2Wins = 0;
+  updateScoreDisplay();
 
   buildGrid();
   restartGame();
   sizeBoard();
 }
 
-// ---------- Build board points once ----------
+// ---------- Build board points once (cached for zero DOM lookup overhead) ----------
 function buildGrid(){
+  if(spotEls.length === 9) return;
   grid.innerHTML = '';
+  spotEls = []; beadEls = []; nodeEls = [];
+  const frag = document.createDocumentFragment();
   for(let i=0;i<9;i++){
     const spot = document.createElement('div');
     spot.className = 'spot';
@@ -1619,30 +1965,37 @@ function buildGrid(){
 
     spot.appendChild(node);
     spot.appendChild(bead);
-    grid.appendChild(spot);
+    frag.appendChild(spot);
+    spotEls.push(spot);
+    beadEls.push(bead);
+    nodeEls.push(node);
   }
+  grid.appendChild(frag);
 }
 
 // ---------- Round setup ----------
 function restartGame(){
+  clearAiTimers();
   board = [2,2,2, 0,0,0, 1,1,1];
   turn = Math.random() < 0.5 ? 1 : 2;   // random coin toss for first move
   selected = -1;
   gameOver = false;
+  lastAiMove = null;
+  winningLine = null;
 
   resultOverlay.classList.remove('show');
   render();
   updateTurnDisplay();
 
   if(mode === 'computer' && turn === 2){
-    setTimeout(computerMove, 700);
+    scheduleAiMove();
   }
 }
 
 // ---------- Input handling ----------
 function handleTap(i){
-  if(gameOver) return;
-  if(mode === 'computer' && turn === 2) return; // computer's turn, ignore taps
+  if(gameOver || isAnimating) return;
+  if(mode === 'computer' && turn === 2) return; // AI's turn, ignore taps
 
   if(board[i] === turn){
     selected = i;
@@ -1656,24 +2009,110 @@ function handleTap(i){
   }
 }
 
-function movePiece(from, to, player){
-  board[to] = player;
-  board[from] = 0;
+function spawnLiquidWave(spotIdx){
+  const spotEl = spotEls[spotIdx];
+  if(!spotEl) return;
+  const r1 = document.createElement('span');
+  r1.className = 'wave-ring';
+  spotEl.appendChild(r1);
+  let r2 = null;
+  if(!document.body.classList.contains('perf-low')){
+    r2 = document.createElement('span');
+    r2.className = 'wave-ring wave-2';
+    spotEl.appendChild(r2);
+  }
+  setTimeout(() => { r1.remove(); if(r2) r2.remove(); }, 950);
+}
+
+function animateBeadMove(from, to, player, onComplete){
+  isAnimating = true;
   selected = -1;
-  playMoveSound();
+
+  const rect = grid.getBoundingClientRect();
+  const dx = ((COORDS[to].l - COORDS[from].l) / 100) * rect.width;
+  const dy = ((COORDS[to].t - COORDS[from].t) / 100) * rect.height;
+
+  // Hide source bead during flight while keeping board state clean
+  board[from] = 0;
   render();
 
-  if(checkWin(player)){
-    endGame(player);
-    return;
-  }
+  const flyer = document.createElement('div');
+  flyer.className = 'bead ' + (player === 1 ? 'p1' : 'p2') + ' flying-bead';
+  flyer.style.left = COORDS[from].l + '%';
+  flyer.style.top  = COORDS[from].t + '%';
+  grid.appendChild(flyer);
 
-  turn = (player === 1) ? 2 : 1;
-  updateTurnDisplay();
+  // Pure GPU transform animation (zero layout/reflow per frame for 60fps on 1GB+ devices)
+  const anim = flyer.animate ? flyer.animate([
+    { transform: 'translate3d(-50%, -50%, 0) scale(1.18)' },
+    { transform: `translate3d(calc(-50% + ${dx * 0.48}px), calc(-50% + ${dy * 0.48}px), 0) scale(1.24)`, offset: 0.45 },
+    { transform: `translate3d(calc(-50% + ${dx}px), calc(-50% + ${dy}px), 0) scale(1.04)` }
+  ], {
+    duration: 300,
+    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+    fill: 'forwards'
+  }) : null;
 
-  if(mode === 'computer' && turn === 2){
-    setTimeout(computerMove, 650);
+  const finish = () => {
+    flyer.remove();
+    if(gameOver){
+      isAnimating = false;
+      return;
+    }
+    board[to] = player;
+    isAnimating = false;
+    playMoveSound();
+    render();
+
+    // Smooth settle + glow fade-off + liquid wave ripple
+    const landedBead = beadEls[to];
+    if(landedBead){
+      landedBead.classList.remove('just-placed');
+      void landedBead.offsetWidth;
+      landedBead.classList.add('just-placed');
+      setTimeout(() => landedBead.classList.remove('just-placed'), 500);
+    }
+    spawnLiquidWave(to);
+
+    if(onComplete) onComplete();
+  };
+
+  if(anim && typeof anim.onfinish !== 'undefined'){
+    anim.onfinish = finish;
+  } else {
+    setTimeout(finish, 300);
   }
+}
+
+function getWinningLine(player){
+  return WIN_LINES.find(line => {
+    const isLine = line.every(idx => board[idx] === player);
+    if(!isLine) return false;
+    const isBottomRow = line[0] === 6 && line[1] === 7 && line[2] === 8;
+    const isTopRow    = line[0] === 0 && line[1] === 1 && line[2] === 2;
+    if(player === 1 && isBottomRow) return false;
+    if(player === 2 && isTopRow)    return false;
+    return true;
+  }) || null;
+}
+
+function movePiece(from, to, player){
+  animateBeadMove(from, to, player, () => {
+    const wLine = getWinningLine(player);
+    if(wLine){
+      winningLine = wLine;
+      render();
+      endGame(player);
+      return;
+    }
+
+    turn = (player === 1) ? 2 : 1;
+    updateTurnDisplay();
+
+    if(mode === 'computer' && turn === 2){
+      scheduleAiMove();
+    }
+  });
 }
 
 // ---------- Win detection ----------
@@ -1682,63 +2121,131 @@ function checkWin(player){
     const isLine = line.every(idx => board[idx] === player);
     if(!isLine) return false;
     // A player's own starting row never counts as a win for them
-    if(player === 1 && line[0] === 6) return false; // bottom row
-    if(player === 2 && line[0] === 0) return false; // top row
+    const isBottomRow = line[0] === 6 && line[1] === 7 && line[2] === 8;
+    const isTopRow    = line[0] === 0 && line[1] === 1 && line[2] === 2;
+    if(player === 1 && isBottomRow) return false; // Player 1's starting row
+    if(player === 2 && isTopRow)    return false; // Player 2's starting row
     return true;
   });
 }
 
-// ---------- Simple AI: win now if possible, else random legal move ----------
-function computerMove(){
-  if(gameOver) return;
+// ---------- Smart Human-Paced AI ----------
+function getLegalMoves(player){
+  const moves = [];
+  for(let from = 0; from < 9; from++){
+    if(board[from] !== player) continue;
+    for(const to of ADJ[from]){
+      if(board[to] === 0) moves.push({from, to});
+    }
+  }
+  return moves;
+}
 
-  const myPieces = [];
-  board.forEach((v,i) => { if(v === 2) myPieces.push(i); });
+function countImmediateWins(player){
+  let wins = 0;
+  const moves = getLegalMoves(player);
+  for(const m of moves){
+    board[m.to] = player; board[m.from] = 0;
+    if(checkWin(player)) wins++;
+    board[m.from] = player; board[m.to] = 0;
+  }
+  return wins;
+}
 
-  const legalMoves = [];
-  myPieces.forEach(from => {
-    ADJ[from].forEach(to => {
-      if(board[to] === 0) legalMoves.push({from, to});
-    });
-  });
-
-  if(legalMoves.length === 0) return;
-
-  // Prefer a move that wins immediately
+function chooseBestAiMove(legalMoves){
+  // 1. Immediate win
   for(const m of legalMoves){
     board[m.to] = 2; board[m.from] = 0;
-    if(checkWin(2)){
-      playMoveSound();
-      render();
-      endGame(2);
-      return;
-    }
-    board[m.from] = 2; board[m.to] = 0; // undo trial
+    const isWin = checkWin(2);
+    board[m.from] = 2; board[m.to] = 0;
+    if(isWin) return m;
   }
 
-  const choice = legalMoves[Math.floor(Math.random() * legalMoves.length)];
-  board[choice.to] = 2;
-  board[choice.from] = 0;
-  playMoveSound();
+  // 2. Score every legal move (block threats, control center, build forks, avoid ping-pong)
+  const scored = legalMoves.map(m => {
+    board[m.to] = 2; board[m.from] = 0;
+
+    const oppWinsNext = countImmediateWins(1);
+    const myThreats   = countImmediateWins(2);
+    const myMobility  = getLegalMoves(2).length;
+    const hasCenter   = board[4] === 2 ? 1 : 0;
+
+    board[m.from] = 2; board[m.to] = 0;
+
+    let score = 0;
+    // Strongly avoid letting Player 1 win on the next turn
+    if(oppWinsNext > 0) score -= 200 * oppWinsNext;
+    // Favor creating winning threats / forks
+    score += myThreats * 38;
+    if(myThreats >= 2 && oppWinsNext === 0) score += 45;
+    // Strategic board control
+    score += hasCenter * 24;
+    if(m.from <= 2 && m.to > 2) score += 8;
+    score += myMobility * 2;
+    // Avoid repetitive back-and-forth
+    if(lastAiMove && m.from === lastAiMove.to && m.to === lastAiMove.from){
+      score -= 14;
+    }
+    // Slight natural human variance among near-equal moves
+    score += Math.random() * 5;
+    return { move: m, score };
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored[0].move;
+}
+
+function scheduleAiMove(){
+  clearAiTimers();
+  if(mode !== 'computer' || gameOver) return; // AI completely asleep in Friend mode
+  // Step 1 (faster by 0.20s): ~0.95s - 1.35s before AI taps the bead
+  const thinkDelay = 950 + Math.floor(Math.random() * 400);
+  aiThinkTimer = setTimeout(computerMove, thinkDelay);
+}
+
+function computerMove(){
+  aiThinkTimer = null;
+  if(gameOver || mode !== 'computer' || turn !== 2) return;
+
+  const legalMoves = getLegalMoves(2);
+  if(legalMoves.length === 0) return;
+
+  const choice = chooseBestAiMove(legalMoves);
+
+  // Step 2: AI taps/picks up the bead with strong glow (380ms) before gliding it
+  selected = choice.from;
+  playTapSound();
   render();
 
-  if(checkWin(2)){
-    endGame(2);
-  } else {
-    turn = 1;
-    updateTurnDisplay();
-  }
+  aiMoveTimer = setTimeout(() => {
+    aiMoveTimer = null;
+    if(gameOver || mode !== 'computer' || turn !== 2) return;
+
+    lastAiMove = { from: choice.from, to: choice.to };
+    animateBeadMove(choice.from, choice.to, 2, () => {
+      const wLine = getWinningLine(2);
+      if(wLine){
+        winningLine = wLine;
+        render();
+        endGame(2);
+      } else {
+        turn = 1;
+        updateTurnDisplay();
+      }
+    });
+  }, 380);
 }
 
 // ---------- Rendering ----------
 function render(){
+  if(beadEls.length !== 9) return;
   for(let i=0;i<9;i++){
-    const bead = document.getElementById('bead-' + i);
-    const spot = bead.parentElement;
-    const node = document.getElementById('node-' + i);
+    const bead = beadEls[i];
+    const spot = spotEls[i];
+    const node = nodeEls[i];
 
     bead.className = 'bead';
-    spot.classList.remove('selected','hint');
+    spot.classList.remove('selected','hint','win-bead');
     node.style.display = 'block';
 
     if(board[i] !== 0){
@@ -1749,22 +2256,25 @@ function render(){
     if(selected !== -1 && board[i] === 0 && ADJ[selected].includes(i)){
       spot.classList.add('hint');
     }
+    if(winningLine && winningLine.includes(i)){
+      spot.classList.add('win-bead');
+      spot.style.setProperty('--win-delay', (winningLine.indexOf(i) * 90) + 'ms');
+    } else {
+      spot.style.removeProperty('--win-delay');
+    }
   }
-  updateScoreDots();
 }
 
-function updateScoreDots(){
-  const p1Count = board.filter(v => v === 1).length;
-  const p2Count = board.filter(v => v === 2).length;
-  p1Dots.innerHTML = Array.from({length:3}, (_,i) => `<i class="${i < p1Count ? 'p1-filled' : ''}"></i>`).join('');
-  p2Dots.innerHTML = Array.from({length:3}, (_,i) => `<i class="${i < p2Count ? 'p2-filled' : ''}"></i>`).join('');
+function updateScoreDisplay(){
+  p1WinsEl.textContent = p1Wins;
+  p2WinsEl.textContent = p2Wins;
 }
 
 function updateTurnDisplay(){
   if(mode === 'computer'){
-    turnValue.textContent = turn === 1 ? 'Your Move' : 'Computer Thinking…';
+    turnValue.textContent = turn === 1 ? 'Your Move' : 'AI Thinking…';
   } else {
-    turnValue.textContent = turn === 1 ? "Ivory's Move" : "Onyx's Move";
+    turnValue.textContent = turn === 1 ? "Player 1's Move" : "Player 2's Move";
   }
   turnValue.style.color = turn === 1 ? 'var(--ivory)' : '#d9d3c6';
 }
@@ -1772,13 +2282,16 @@ function updateTurnDisplay(){
 // ---------- End of round ----------
 function endGame(winner){
   gameOver = true;
+  if(winner === 1) p1Wins++;
+  else if(winner === 2) p2Wins++;
+  updateScoreDisplay();
 
   let title, subtitle;
   if(mode === 'computer'){
-    title = winner === 1 ? 'You Win' : 'Computer Wins';
-    subtitle = winner === 1 ? 'A clean line, well played.' : 'The computer completed a line first.';
+    title = winner === 1 ? 'You Win' : 'AI Wins';
+    subtitle = winner === 1 ? 'A clean line, well played.' : 'The AI completed a line first.';
   } else {
-    title = winner === 1 ? 'Ivory Wins' : 'Onyx Wins';
+    title = winner === 1 ? 'Player 1 Wins' : 'Player 2 Wins';
     subtitle = 'Three in a row — round complete.';
   }
 
@@ -1788,7 +2301,23 @@ function endGame(winner){
   resultPiece.style.display = 'block';
   resultPiece.style.position = 'relative';
 
-  resultOverlay.classList.add('show');
+  // Draw animated golden glow line across the 3 winning beads
+  if(winLineSvg && winningLine && winningLine.length === 3){
+    const a = COORDS[winningLine[0]];
+    const b = COORDS[winningLine[2]];
+    winLineSvg.innerHTML =
+      `<line class="win-line-aura" pathLength="100" x1="${a.l}" y1="${a.t}" x2="${b.l}" y2="${b.t}"/>` +
+      `<line class="win-line-core" pathLength="100" x1="${a.l}" y1="${a.t}" x2="${b.l}" y2="${b.t}"/>`;
+  }
+  playWinSound();
+
+  // Give ~0.95s to enjoy the glowing winning line + 3 beads lifting up before showing result card
+  winOverlayTimer = setTimeout(() => {
+    winOverlayTimer = null;
+    if(gameOver && !gameScreen.classList.contains('hidden')){
+      resultOverlay.classList.add('show');
+    }
+  }, 950);
 }
 
 function closeResultAndRestart(){
@@ -1883,6 +2412,13 @@ function playMoveSound(){
   playTone(320, 0.11, 'triangle', 0.22, 170);
 }
 
+// Warm 3-note rising chime when a winning line connects
+function playWinSound(){
+  playTone(523.25, 0.22, 'sine', 0.13, 523.25);
+  setTimeout(() => playTone(659.25, 0.24, 'sine', 0.13, 659.25), 95);
+  setTimeout(() => playTone(783.99, 0.36, 'triangle', 0.15, 783.99), 190);
+}
+
 // Airy whoosh — used when transitioning/navigating between screens (menu <-> game).
 function playSwipeSound(){
   const ctx = getAudioCtx();
@@ -1910,6 +2446,32 @@ function playSwipeSound(){
   }catch(e){ /* audio blocked/unsupported — fail silently */ }
 }
 
+// ---------- Fullscreen toggle ----------
+function updateFullscreenIcons(){
+  const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  document.querySelectorAll('.fs-btn').forEach(btn => {
+    btn.classList.toggle('is-fs', isFs);
+    btn.setAttribute('aria-label', isFs ? 'Exit fullscreen' : 'Enter fullscreen');
+  });
+}
+
+function toggleFullscreen(){
+  const docEl = document.documentElement;
+  const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  try{
+    if(!isFs){
+      const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+      if(req) Promise.resolve(req.call(docEl)).catch(() => {});
+    } else {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if(exit) Promise.resolve(exit.call(document)).catch(() => {});
+    }
+  }catch(e){ /* fullscreen not supported */ }
+}
+
+document.addEventListener('fullscreenchange', updateFullscreenIcons);
+document.addEventListener('webkitfullscreenchange', updateFullscreenIcons);
+
 // ---------- Boot ----------
 buildGrid();
 sizeBoard();
@@ -1919,14 +2481,20 @@ sizeBoard();
 (function(){
   var mem=navigator.deviceMemory||4, cores=navigator.hardwareConcurrency||4;
   var red=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(red||mem<=1||cores<=2) document.body.classList.add('perf-low');
+  if(red||mem<=2||cores<=2) document.body.classList.add('perf-low');
   document.addEventListener('visibilitychange',function(){
     document.body.classList.toggle('page-hidden', document.hidden);
+    if(document.hidden && typeof audioCtx !== 'undefined' && audioCtx && audioCtx.state === 'running'){
+      audioCtx.suspend().catch(function(){});
+    }
   });
   var gs=document.getElementById('game-screen');
   function syncMode(){
     if(!gs) return;
-    document.body.classList.toggle('in-play-mode', !gs.classList.contains('hidden'));
+    var inPlay = !gs.classList.contains('hidden');
+    document.body.classList.toggle('in-play-mode', inPlay);
+    document.documentElement.classList.toggle('in-play-mode', inPlay);
+    if(inPlay) window.scrollTo(0, 0);
   }
   syncMode();
   if(gs && window.MutationObserver){
@@ -1979,7 +2547,7 @@ sizeBoard();
       .p-box{background:#0b0f19;border:1.5px solid rgba(0,240,255,0.4);box-shadow:0 0 30px rgba(0,212,255,0.25);width:90%;max-width:800px;height:80vh;border-radius:16px;padding:15px;position:relative}
       .p-close{position:absolute;right:18px;top:8px;cursor:pointer;font-size:26px;font-weight:bold;color:#00f0ff;transition:.2s}
       .p-close:hover{color:#ff00aa}
-    </style><button class="p-btn" onclick="document.getElementById('pm').style.display='flex'">
+    </style><button class="p-btn" onclick="openPolicies()">
       <svg width="100" height="30" viewBox="0 0 850 320" fill="none">
         <defs>
           <filter id="g"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -2007,7 +2575,7 @@ sizeBoard();
     </button><div id="pm" class="p-mod" onclick="if(event.target===this) this.style.display='none'">
       <div class="p-box">
         <span class="p-close" onclick="document.getElementById('pm').style.display='none'">&times;</span>
-        <iframe src="https://docs.google.com/document/d/1SDTn5ON6UasWdOBQvwNtQqN8TfL5dUSj/preview" style="width:100%;height:calc(100% - 25px);border:none;margin-top:25px;border-radius:10px"></iframe>
+        <iframe loading="lazy" data-src="https://docs.google.com/document/d/1SDTn5ON6UasWdOBQvwNtQqN8TfL5dUSj/preview" style="width:100%;height:calc(100% - 25px);border:none;margin-top:25px;border-radius:10px"></iframe>
       </div>
     </div>
   </div>
