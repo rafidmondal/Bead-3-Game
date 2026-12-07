@@ -2,4 +2,4 @@ url=
 
 
 
-https://tic-tac-toe.raxzen.in/
+https://bead-3-game.raxzen.in
