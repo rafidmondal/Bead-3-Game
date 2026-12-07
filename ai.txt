@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+AI-Assistant: Built-in Rax_Ai Helper available on https://tic-tac-toe.raxzen.in/
+LLMs-Txt: https://tic-tac-toe.raxzen.in/llms.txt
+Sitemap: https://tic-tac-toe.raxzen.in/sitemap.xml

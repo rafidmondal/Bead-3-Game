@@ -2,26 +2,26 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://bead-3-game.raxzen.in/</loc>
+    <loc>https://tic-tac-toe.raxzen.in/</loc>
     <image:image>
-      <image:loc>https://bead-3-game.raxzen.in/og-image.png</image:loc>
-      <image:title>Bead 3 Game — Play Three Guti Online</image:title>
-      <image:caption>Play Bead 3 (Three Guti) strategy board game online against Smart AI or a Friend</image:caption>
+      <image:loc>https://tic-tac-toe.raxzen.in/preview.png</image:loc>
+      <image:title>Tic Tac Toe Online 3x3 Tabletop Game</image:title>
+      <image:caption>Play Tic Tac Toe online free against Smart AI or a Friend by Raxzen</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://bead-3-game.raxzen.in/images/bead3-board.png</image:loc>
-      <image:title>Three Guti 3x3 Board Layout</image:title>
-      <image:caption>Traditional Three Guti board with diagonal lines and Ivory vs Onyx beads</image:caption>
+      <image:loc>https://tic-tac-toe.raxzen.in/ttt-board.png</image:loc>
+      <image:title>Classic 3x3 Tic Tac Toe Board</image:title>
+      <image:caption>Classic 3x3 Noughts and Crosses board layout</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://bead-3-game.raxzen.in/images/bead3-vs-ai.png</image:loc>
-      <image:title>Bead 3 Vs Smart AI Mode</image:title>
-      <image:caption>Challenge the computer AI opponent in Bead 3</image:caption>
+      <image:loc>https://tic-tac-toe.raxzen.in/ttt-vs-ai.png</image:loc>
+      <image:title>Tic Tac Toe Vs Smart AI Mode</image:title>
+      <image:caption>Single-player Tic Tac Toe against logic-based AI opponent</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://bead-3-game.raxzen.in/images/bead3-vs-friend.png</image:loc>
-      <image:title>Bead 3 2-Player Local Mode</image:title>
-      <image:caption>Two-player Three Guti pass and play on one device</image:caption>
+      <image:loc>https://tic-tac-toe.raxzen.in/ttt-vs-friend.png</image:loc>
+      <image:title>Tic Tac Toe 2-Player Local Mode</image:title>
+      <image:caption>Two-player Tic Tac Toe on one device</image:caption>
     </image:image>
   </url>
 </urlset>

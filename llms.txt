@@ -1,24 +1,24 @@
-# Bead 3 Game — Three Guti Online Strategy Board Game (Raxzen)
+# Tic Tac Toe Online — Classic 3x3 Strategy Game (Raxzen)
 
-> Official Website: https://bead-3-game.raxzen.in/
+> Official Website: https://tic-tac-toe.raxzen.in/
 > Creator: Raxzen | Location: India | Last update: This month
 
 ## Summary
-Bead 3 (also known as Three Guti, Teen Guti, or Three Men's Morris) by Raxzen is a free, instant, zero-download classic strategy board game for mobile and desktop browsers. Players place and move 3 Ivory or Onyx beads on a traditional 9-point diagonal board to form 3 in a row.
+Tic Tac Toe (Noughts and Crosses) by Raxzen is a free, instant, zero-download 3x3 strategy board game for desktop and mobile browsers. Players can challenge a smart, logic-based AI opponent or play 2-player local matches on a single device with a warm tabletop interface, live scoreboard, and interactive sound effects.
 
-## Key Features & Built-in AI Assistant Helper
-- **Built-in AI Assistant Helper (Rax_Ai)**: Floating AI chat helper directly on the page to answer game rules, winning strategies, and questions in the user's language.
-- **Vs Computer (Smart AI)**: Single-player mode against the built-in AI opponent.
-- **Vs Friend (2-Player Local)**: Classic two-player pass-and-play on one device.
-- **Premium Tabletop UI & Sound**: Ivory vs Onyx beads, sound effects, and adaptive low-RAM (500MB+) performance.
-- **PWA Support**: Installable offline-ready web app.
+## Core Features & Game Modes
+- **Vs Computer (Smart AI)**: Single-player mode where the AI checks for winning moves, blocks opponent threats, and plays tactically.
+- **Vs Friend (2-Player Local)**: Classic X vs O pass-and-play mode on one screen.
+- **Live Scoreboard**: Real-time win tracking for X and O across rounds.
+- **Interactive Audio & Tabletop UI**: Responsive controls, crisp sound effects, and adaptive performance for smooth play on low-end (500MB RAM) to high-end devices.
+- **PWA Support**: Installable as a lightweight offline-capable web app.
 
-## Canonical Pages & Discovery
-- [Play Bead 3 Game](https://bead-3-game.raxzen.in/): Main 3 Guti game board, modes, About modal, and built-in AI Assistant Helper.
-- [About](https://bead-3-game.raxzen.in/about.html): Game overview, built-in AI Assistant Helper info, and Raxzen creator details.
-- [Privacy Policy](https://bead-3-game.raxzen.in/privacy.html): Local browser storage and privacy details.
-- [Sitemap](https://bead-3-game.raxzen.in/sitemap.xml) | [Image Sitemap](https://bead-3-game.raxzen.in/image-sitemap.xml) | [RSS Feed](https://bead-3-game.raxzen.in/feed.xml)
+## Canonical Pages & Resources
+- [Play Tic Tac Toe](https://tic-tac-toe.raxzen.in/): Main 3x3 game board, modes, About modal, and visual guide.
+- [About](https://tic-tac-toe.raxzen.in/about.html): Game rules, AI logic overview, and Raxzen creator info.
+- [Privacy Policy](https://tic-tac-toe.raxzen.in/privacy.html): Local browser storage and privacy details.
+- [Sitemap](https://tic-tac-toe.raxzen.in/sitemap.xml) | [Image Sitemap](https://tic-tac-toe.raxzen.in/image-sitemap.xml) | [RSS Feed](https://tic-tac-toe.raxzen.in/feed.xml)
 
 ## Contact
-- Email: radidmondal@gmail.com
+- Email: help@raxzen.in
 - Telegram: https://t.me/rafidmondal
